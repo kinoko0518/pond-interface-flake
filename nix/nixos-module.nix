@@ -2,7 +2,28 @@
 
 let
   cfg = config.programs.pond-interface;
-  onestFont = pkgs.google-fonts.override { fonts = [ "Onest" ]; };
+  pondGoogleFonts = pkgs.google-fonts.override {
+    fonts = [
+      "Onest"
+      "AdventPro"
+      "Newsreader"
+    ];
+  };
+  pondFontconfig = pkgs.writeTextDir "etc/fonts/conf.d/45-pond-fonts.conf" ''
+    <?xml version="1.0"?>
+    <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+    <fontconfig>
+      <!-- Fallback for proprietary "Pond Gramercy" display font (preferring real install if present) -->
+      <match target="pattern">
+        <test qual="any" name="family">
+          <string>Pond Gramercy</string>
+        </test>
+        <edit name="family" mode="append" binding="strong">
+          <string>Newsreader</string>
+        </edit>
+      </match>
+    </fontconfig>
+  '';
 in
 {
   options.programs.pond-interface = {
@@ -35,8 +56,13 @@ in
     ];
 
     fonts.packages = [
-      onestFont
+      pondGoogleFonts
       pkgs.ibm-plex
+      pkgs.jetbrains-mono
+    ];
+
+    fonts.fontconfig.confPackages = [
+      pondFontconfig
     ];
 
     # Needed for DDC/CI external monitor brightness in Pond Appearance settings
